@@ -40,7 +40,11 @@ PROTOS.dots = {
     const canvas = graphic.append("canvas").node();
     const overlay = graphic.append("svg").attr("class", "overlay");
     const stepsCol = wrap.append("div").attr("class", "scrolly-steps");
-    stepsCol.selectAll("div.step").data(steps).join("div").attr("class", "step").append("p").html((d) => d.text);
+    // Each step stores its own index: reading it back from bound data broke, because d3's .select() copies the
+    // parent's data (the router's view record) onto the selected step.
+    const stepNodes = stepsCol.selectAll("div.step").data(steps).join("div").attr("class", "step")
+      .attr("data-index", (d, i) => i).classed("active", (d, i) => i === 0);
+    stepNodes.append("p").html((d) => d.text);
 
     let W = 0, Hh = 0, ctx = null, radius = 2, colors = H.palette(), current = 0, quadtree = null, timer = null;
     const colorOf = (key) => ({ win: colors.win, lose: colors.lose, plain: colors.plain })[key];
@@ -160,6 +164,7 @@ PROTOS.dots = {
 
     function goTo(index, animate = true) {
       current = index;
+      if (!ctx) return; // not sized yet; resize() draws the current step once the view is visible
       const notes = layouts[steps[index].layout]();
       dots.forEach((d) => { d.fx = d.x; d.fy = d.y; d.fa = d.a; d.ic = d3.interpolateRgb(d.fill || colorOf(d.tc), colorOf(d.tc)); });
       if (timer) timer.stop();
@@ -185,7 +190,8 @@ PROTOS.dots = {
 
     function resize() {
       const box = graphic.node().getBoundingClientRect();
-      W = box.width; Hh = box.height;
+      W = box.width; Hh = box.height; size = [W, Hh];
+      if (W < 1 || Hh < 1) return; // hidden (another view is open); redraw when it is shown again
       radius = Math.max(1.1, Math.min(2.4, Math.sqrt((W * Hh) / dots.length) / 3.4));
       ctx = H.sizeCanvas(canvas, W, Hh);
       overlay.attr("width", W).attr("height", Hh);
@@ -207,16 +213,21 @@ PROTOS.dots = {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        const index = steps.indexOf(d3.select(e.target).datum());
-        stepsCol.selectAll(".step").classed("active", (d, i) => i === index);
+        const index = Number(e.target.dataset.index);
+        if (!(index >= 0 && index < steps.length)) return;
+        stepNodes.classed("active", (d, i) => i === index);
         if (index !== current) goTo(index);
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
-    stepsCol.selectAll(".step").each(function () { observer.observe(this); });
-    stepsCol.select(".step").classed("active", true);
+    stepNodes.each(function () { observer.observe(this); });
 
     H.onTheme(() => { colors = H.palette(); goTo(current, false); });
-    H.onResize(graphic.node(), resize);
+    // The graphic's height follows the window, so redraw on height changes too (H.onResize only watches width).
+    let size = [0, 0];
+    new ResizeObserver(() => {
+      const box = graphic.node().getBoundingClientRect();
+      if (Math.abs(box.width - size[0]) > 1 || Math.abs(box.height - size[1]) > 1) resize();
+    }).observe(graphic.node());
     resize();
   },
 };

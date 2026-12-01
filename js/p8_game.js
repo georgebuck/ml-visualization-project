@@ -42,17 +42,19 @@ PROTOS.game = {
       top.append("span").attr("class", "readout").html(`Round <b>${at + 1}</b> of ${ROUNDS}`);
       top.append("span").attr("class", "readout").html(`<b>${picks.filter((p) => p.correct).length}</b> correct so far`);
 
-      const post = stage.append("article").attr("class", "game-post");
-      post.append("p").attr("class", "post-title").text(clean(r.title));
-      const body = post.append("div").attr("class", "post-body");
+      const post = stage.append("section").attr("class", "panel game-post");
+      post.append("div").attr("class", "panel-label").text("The post");
+      post.append("h3").attr("class", "panel-title").text(clean(r.title));
+      const body = post.append("div").attr("class", "scroll-box");
       paragraphs(body, r.op);
+      H.scrollHint(body.node());
 
       const cards = stage.append("div").attr("class", "game-cards");
       const card = cards.selectAll("article").data(replies).join("article").attr("class", "reply-card");
       const head = card.append("header");
       head.append("span").attr("class", "reply-name").text((d, i) => `Reply ${"AB"[i]}`);
       head.append("span").attr("class", "reply-tag");
-      card.append("div").attr("class", "post-body reply-body").each(function (d) { paragraphs(d3.select(this), d[1]); });
+      card.append("div").attr("class", "scroll-box").each(function (d) { paragraphs(d3.select(this), d[1]); H.scrollHint(this); });
       card.append("button").attr("type", "button").attr("class", "btn secondary pick").text("This one won")
         .on("click", (event, d) => reveal(d[0], replies, card));
       stage.append("div").attr("class", "game-feedback").attr("aria-live", "polite");

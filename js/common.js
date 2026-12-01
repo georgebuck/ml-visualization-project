@@ -92,6 +92,30 @@ window.H = (() => {
     return count;
   }
 
+  // Marks a scrollable text box: fades its bottom edge and shows "Scroll for more" while text is hidden below.
+  function scrollHint(node) {
+    let hint = node.nextElementSibling;
+    if (!hint || !hint.classList.contains("scroll-hint")) {
+      hint = document.createElement("div");
+      hint.className = "scroll-hint";
+      hint.textContent = "Scroll for more";
+      node.after(hint);
+    }
+    const check = () => {
+      const more = node.scrollHeight - node.clientHeight - node.scrollTop > 4;
+      node.classList.toggle("has-more", more);
+      hint.hidden = !more;
+    };
+    if (!node.__scrollHint) {
+      node.addEventListener("scroll", check, { passive: true });
+      new ResizeObserver(check).observe(node);
+      node.__scrollHint = true;
+    }
+    node.scrollTop = 0;
+    check();
+    requestAnimationFrame(check);
+  }
+
   return { reduceMotion, int, pct, css, palette, onTheme, onResize, sizeCanvas, showTip, hideTip, loadScript,
-    wilson, widthOf, stripQuotes, tokens, phraseCount };
+    wilson, widthOf, stripQuotes, tokens, phraseCount, scrollHint };
 })();

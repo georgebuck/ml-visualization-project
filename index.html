@@ -103,14 +103,24 @@ svg .label-win { fill: var(--win); font-weight: 600; } svg .label-lose { fill: v
 .step.active p { color: var(--ink); }
 
 /* score a reply */
-.write-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-.write-col { display: grid; gap: 14px; min-width: 0; align-content: start; }
-.post-title { font-size: 17px; font-weight: 600; margin: 0; }
-.post-body { max-height: 340px; overflow: auto; font-size: 14.5px; color: var(--ink-2); padding-right: 6px; }
-.post-body p { margin: 0 0 10px; }
-details summary { font-size: 14px; color: var(--ink-2); cursor: pointer; }
-details .post-body { margin-top: 8px; }
-textarea { width: 100%; min-height: 240px; resize: vertical; font: 15px/1.55 var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--axis); border-radius: 8px; padding: 12px 14px; }
+.write-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.write-col { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.panel { display: grid; gap: 12px; justify-items: stretch; min-width: 0; border: 1px solid var(--grid); border-radius: 10px; padding: 16px 17px; background: var(--bg); }
+.panel > .btn { justify-self: start; }
+.panel-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.panel-title { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; color: var(--ink); }
+.won-panel { border-left: 3px solid var(--win); }
+.result-panel { background: var(--panel); border-color: var(--panel); }
+textarea { width: 100%; min-height: 260px; resize: vertical; font: 15px/1.6 var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--axis); border-radius: 8px; padding: 12px 14px; }
+
+/* any long text that scrolls inside a box */
+.scroll-box { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--grid); border-radius: 8px; padding: 12px 14px; background: var(--panel); font-size: 15px; line-height: 1.6; color: var(--ink); }
+.scroll-box p { margin: 0 0 10px; }
+.scroll-box p:last-child { margin-bottom: 0; }
+.scroll-box p.quote { color: var(--muted); font-style: italic; border-left: 2px solid var(--axis); padding-left: 10px; }
+.scroll-box.has-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); }
+.scroll-hint { margin-top: -6px; font-size: 12.5px; color: var(--muted); }
+.scroll-hint::after { content: " ↓"; }
 .score { display: grid; gap: 6px; }
 .score-num { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .score-label { font-size: 14px; color: var(--ink-2); }
@@ -176,8 +186,7 @@ textarea { width: 100%; min-height: 240px; resize: vertical; font: 15px/1.55 var
 .xray-col { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .xray-col header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; border-bottom: 1px solid var(--grid); padding-bottom: 6px; }
 .xmeta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.xbody { font-size: 15px; line-height: 1.65; max-height: 420px; overflow: auto; padding-right: 6px; }
-.xbody p { margin: 0 0 10px; }
+.xray-col .scroll-box { max-height: 420px; }
 mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px; }
 .mline { fill: none; stroke: var(--plain); stroke-width: 1.5; }
 .mline.on { stroke: var(--ink); stroke-width: 2.5; }
@@ -187,16 +196,15 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
 .game-start { display: grid; gap: 16px; justify-items: start; max-width: 62ch; }
 .game-start p { margin: 0; }
 .game-top { justify-content: space-between; border-bottom: 1px solid var(--grid); padding-bottom: 10px; }
-.game-post { display: grid; gap: 8px; max-width: 80ch; }
-.game-post .post-body { max-height: 220px; }
+.game-post { max-width: 82ch; }
+.game-post .scroll-box { max-height: 220px; }
 .game-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.reply-card { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; border: 1px solid var(--axis); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.reply-card { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--axis); border-radius: 10px; padding: 14px 16px; min-width: 0; }
 .reply-card header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .reply-name { font-weight: 600; }
 .reply-tag { font-size: 13px; }
-.reply-body { max-height: 380px; color: var(--ink); font-size: 15px; }
-.post-body p.quote { color: var(--muted); font-style: italic; border-left: 2px solid var(--grid); padding-left: 10px; }
-.reply-card .pick { justify-self: start; }
+.reply-card .scroll-box { max-height: 380px; align-self: start; }
+.reply-card .pick { margin-top: auto; align-self: flex-start; }
 .reply-card.won { border-color: var(--win); box-shadow: inset 0 0 0 1px var(--win); }
 .reply-card.lost { border-color: var(--lose); }
 .game-feedback { display: grid; gap: 8px; justify-items: start; min-height: 2em; }

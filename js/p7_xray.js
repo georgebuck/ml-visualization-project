@@ -29,7 +29,7 @@ PROTOS.xray = {
       const col = cols.append("article").attr("class", "xray-col");
       const head = col.append("header");
       head.append("span").attr("class", cls).text(title);
-      return { key, meta: head.append("span").attr("class", "xmeta"), body: col.append("div").attr("class", "xbody") };
+      return { key, meta: head.append("span").attr("class", "xmeta"), body: col.append("div").attr("class", "scroll-box") };
     });
     R.append("h4").style("margin-top", "12px").text("Average count per reply, by reply length");
     const chart = R.append("svg").attr("class", "markers-chart");
@@ -73,6 +73,7 @@ PROTOS.xray = {
         });
         if (cursor < end) p.append("span").text(text.slice(cursor, end));
       });
+      H.scrollHint(side.body.node());
     }
     function renderPair() {
       const pair = X.pairs[index];

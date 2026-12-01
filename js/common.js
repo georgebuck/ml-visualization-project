@@ -9,7 +9,7 @@ window.H = (() => {
   // Width available to children: excludes border and padding, so a chart sized to it can't push its box wider.
   const innerWidth = (node) => {
     const s = getComputedStyle(node);
-    return node.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0);
+    return Math.max(0, node.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0));
   };
 
   function palette() {
@@ -29,6 +29,7 @@ window.H = (() => {
     let last = widthOf(node);
     new ResizeObserver(() => {
       const w = widthOf(node);
+      if (w < 1) return; // view hidden (another tab is open): keep the last drawing until it is shown again
       if (Math.abs(w - last) > 1) { last = w; callback(); }
     }).observe(node);
   }

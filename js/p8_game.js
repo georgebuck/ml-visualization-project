@@ -106,11 +106,9 @@ PROTOS.game = {
         .text((d) => `${d3.sum(d.hits)}/${ROUNDS}`);
       stage.append("p").attr("class", "readout").text("Filled circle: right that round. Empty circle: wrong.");
 
-      const pool = G[mode];
-      const longerRate = pool.filter((p) => p.win_words > p.lose_words).length / pool.length;
       stage.append("p").attr("class", "source").text(mode === "any"
-        ? `Across all ${pool.length} pairs in this set, the longer reply won ${H.pct(longerRate, 0)} of the time. Switch to similar-length pairs and that advantage mostly goes away.`
-        : `Across all ${pool.length} similar-length pairs in this set, the longer reply won ${H.pct(longerRate, 0)} of the time, close to a coin flip.`);
+        ? `Across all ${H.int(G.pairs_any)} held-out pairs, the longer reply won ${H.pct(G.rate_any, 0)} of the time. Switch to similar-length pairs and that advantage mostly goes away.`
+        : `Across all ${H.int(G.pairs_close)} held-out pairs within 30 words of each other, the longer reply won ${H.pct(G.rate_close, 0)} of the time, close to a coin flip.`);
       const again = stage.append("div").attr("class", "controls");
       again.append("button").attr("type", "button").attr("class", "btn").text("Play again").on("click", newGame);
       again.append("button").attr("type", "button").attr("class", "btn secondary").text("Change pairs").on("click", startScreen);

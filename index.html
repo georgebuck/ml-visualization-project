@@ -21,7 +21,7 @@
   --grid: #e6e5df; --axis: #c3c2b7; --win: #2a78d6; --lose: #eb6834; --plain: #b3b2aa; --hl: #f7e59a;
   --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --bar: 56px;
+  --bar: 92px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -39,7 +39,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--grid); }
-.bar .wrap { display: flex; align-items: center; gap: 14px; height: var(--bar); }
+/* Two rows: title and theme switch, then the tabs across the full width. */
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 0; height: var(--bar); }
+.brand { height: 48px; display: flex; align-items: center; }
+.bar .tabs { order: 3; flex: 0 0 100%; height: 44px; margin-inline: -7px; }
 .brand { font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; height: 100%; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -163,6 +166,31 @@ textarea { width: 100%; min-height: 260px; resize: vertical; font: 15px/1.6 var(
 .curve .band { fill: var(--ink); opacity: 0.08; } .curve .line { fill: none; stroke: var(--ink); stroke-width: 2; }
 .curve .now { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
 
+/* comment trees */
+.forest-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.forest-stage { min-width: 0; }
+.forest-stage canvas { display: block; touch-action: manipulation; }
+.forest-side { position: sticky; top: calc(var(--bar) + 20px); min-width: 0; }
+.forest-panel { display: grid; gap: 10px; align-content: start; }
+.forest-panel h4 { margin: 10px 0 0; }
+.forest-panel .btn { justify-self: start; }
+.forest-key { grid-template-columns: repeat(2, max-content); gap: 6px 16px; }
+.kdot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.kline { width: 16px; height: 2.5px; border-radius: 2px; background: var(--win); display: inline-block; }
+.chart-note { margin: -6px 0 0; font-size: 12.5px; color: var(--muted); }
+.forest-bars .blabel { fill: var(--ink-2); font-size: 12.5px; }
+.forest-bars .bfill { fill: var(--win); }
+.forest-bars .bval, .forest-rate .rval { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.forest-rate .rline { fill: none; stroke: var(--ink); stroke-width: 2; }
+.forest-rate .rdot { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.forest-rate .unit { fill: var(--muted); }
+.transcript { max-height: min(56vh, 520px); display: grid; gap: 12px; align-content: start; font-size: 14px; line-height: 1.55; }
+.msg { border-left: 3px solid var(--axis); padding-left: 12px; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+.msg .who { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.msg.op { border-left-color: var(--ink); } .msg.op .who { color: var(--ink); }
+.msg.won { border-left-color: var(--win); } .msg.won .who { color: var(--win); }
+
 /* thread growth */
 .tl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px; align-items: start; }
 .tl-tree { min-width: 0; display: flex; justify-content: center; }
@@ -249,20 +277,13 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
 .tip .t-lab { color: var(--ink-2); }
 
 @media (max-width: 860px) {
-  .write-grid, .seesaw-layout, .tl-layout, .topic-layout, .xray-cols { grid-template-columns: minmax(0, 1fr); }
-  .seesaw-side { position: static; }
+  .write-grid, .seesaw-layout, .tl-layout, .topic-layout, .xray-cols, .forest-layout { grid-template-columns: minmax(0, 1fr); }
+  .seesaw-side, .forest-side { position: static; }
   .scrolly { grid-template-columns: minmax(0, 1fr); }
   .scrolly-graphic { grid-column: 1; height: 60vh; }
   .scrolly-steps { grid-column: 1; padding-top: 64vh; }
   .step { min-height: 85vh; align-items: flex-end; }
   .step p { background: var(--bg); padding: 12px 14px; border-radius: 8px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.12); }
-}
-/* Narrow screens: title and theme switch on one row, tabs on a second row with the full width. */
-@media (max-width: 700px) {
-  :root { --bar: 92px; }
-  .bar .wrap { flex-wrap: wrap; height: var(--bar); row-gap: 0; align-content: stretch; }
-  .brand { height: 48px; display: flex; align-items: center; }
-  .tabs { order: 3; flex: 0 0 100%; height: 44px; margin-inline: -7px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -284,7 +305,7 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
   <section class="view" data-view="home">
     <div class="view-head">
       <h1>What wins a delta on r/ChangeMyView</h1>
-      <p>Eight prototype views of the same data. Each one opens in its own tab.</p>
+      <p>Nine prototype views of the same data. Each one opens in its own tab.</p>
     </div>
     <div class="cards" id="cards"></div>
     <p class="source">Numbers are computed by <code>build_prototype_data.py</code> from the raw corpus and may differ slightly from other team notebooks.</p>
@@ -306,6 +327,7 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
 <script src="js/p6_topics.js"></script>
 <script src="js/p7_xray.js"></script>
 <script src="js/p8_game.js"></script>
+<script src="js/p9_forest.js"></script>
 <script>
 (() => {
   const VIEWS = [
@@ -319,11 +341,14 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
       title: "A simple model rewards length more than anything else",
       how: "Edit the reply on the right. The model compares it with the reply that won." },
     { id: "seesaw", tab: "Length matching", data: ["dots"],
-      title: "The longer reply wins 63% of pairs, and 53% when lengths are within 50 words",
-      how: "Each square is one pair of replies. Dark squares are pairs the longer reply won. Lower the limit to keep only pairs whose replies are closer in length." },
+      title: "Matched for length, the longer reply barely wins, but the reply with a link still does",
+      how: "Each square is one pair of replies. Pick what to compare, then lower the limit to keep only pairs whose replies are close in length." },
     { id: "timelapse", tab: "Thread growth", data: ["threads"],
       title: "Most of a discussion happens in its first day",
       how: "Press play to grow the reply tree. Blue marks a comment that won a delta." },
+    { id: "forest", tab: "Comment trees", data: ["forest"],
+      title: "Most deltas go to the first reply in a chain, but chains where the OP writes back win more often",
+      how: "Each circle is one discussion, drawn as its tree of replies with the post at the center. Click one to read the exchange that won a delta." },
     { id: "day", tab: "One day", data: ["day"],
       title: "Every comment posted on r/ChangeMyView on March 21, 2014",
       how: "Press play. Each dot is a post; it grows with new comments and flashes blue when the author awards a delta." },

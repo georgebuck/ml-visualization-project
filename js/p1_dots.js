@@ -30,7 +30,7 @@ PROTOS.dots = {
       { layout: "split", text: "The replies come in pairs. In each pair, one reply <span class='won'>won a delta</span> and the other <span class='lost'>didn't</span>." },
       { layout: "length", text: `Sorted by length, winning replies are longer. The median winner has ${medWords[0]} words. The median for the others is ${medWords[1]}.` },
       { layout: "gap", text: `Here each dot is one pair, placed by how much longer the winner was. The longer reply won ${pct(longerShare)} of pairs.` },
-      { layout: "close", text: `This keeps only the ${H.int(close.length)} pairs where the two replies are within 50 words of each other. Here the longer reply won ${pct(closeShare)}.` },
+      { layout: "close", text: `This keeps only the ${H.int(close.length)} pairs where the two replies are within 50 words of each other. Here the longer reply won ${pct(closeShare)}. Try other limits in <a href='#seesaw'>Length matching</a>.` },
       { layout: "timing", text: `Sorted by how soon each reply was posted, winners tend to arrive first. The earlier reply won ${pct(earlierShare)} of pairs.` },
     ];
 

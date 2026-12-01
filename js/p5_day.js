@@ -68,7 +68,7 @@ PROTOS.day = {
         const d = deltas[deltaCursor++], p = posts[d.post];
         p.flash = 1;
         bursts.push({ p, age: 0 });
-        feed.text(`${fmtClock(d.t).slice(0, 5)}  Delta awarded on "${p.title.replace(/^CMV:?\s*/i, "").slice(0, 90)}"`);
+        feed.text(p.title ? `${fmtClock(d.t).slice(0, 5)}  Delta awarded on "${p.title.replace(/^CMV:?\s*/i, "").slice(0, 90)}"` : `${fmtClock(d.t).slice(0, 5)}  Delta awarded`);
       }
       particles.forEach((q) => { q.age += dtReal; });
       rings.forEach((q) => { q.age += dtReal; });
@@ -159,7 +159,7 @@ PROTOS.day = {
       const p = quadtree && quadtree.find(px, py, 14);
       if (!p || p.t > now) { H.hideTip(); return; }
       const rect = canvas.getBoundingClientRect();
-      H.showTip({ x: rect.left + p.x, y: rect.top + p.y }, p.title, [
+      H.showTip({ x: rect.left + p.x, y: rect.top + p.y }, p.title || "A post on r/ChangeMyView", [
         { value: H.int(p.count), label: `comments so far today` },
         { value: p.t < 0 ? "before today" : fmtClock(p.t).slice(0, 5), label: p.t < 0 ? "posted" : "posted at" },
       ]);

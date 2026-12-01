@@ -5,7 +5,7 @@ PROTOS.topics = {
     const D = PROTO_DATA.dots;
     const pairs = D.rows.map(([ww, lw, wd, ld, topic, op]) => ({ ww, lw, wd, ld, op }));
     const pairsByOp = d3.group(pairs, (p) => p.op);
-    const ops = Object.entries(D.ops).map(([op, o]) => ({ op, ...o, title: D.titles[op].replace(/^CMV:?\s*/i, ""), pairs: pairsByOp.get(op) || [] }));
+    const ops = Object.entries(D.ops).map(([op, o]) => ({ op, ...o, title: D.titles[op] ? D.titles[op].replace(/^CMV:?\s*/i, "") : null, pairs: pairsByOp.get(op) || [] }));
     const GENERIC = new Set(["really", "reddit", "view", "http", "life", "person", "know", "feel", "think", "people"]);
     const topicName = (t) => {
       const terms = D.topics[t].terms;
@@ -126,7 +126,7 @@ PROTOS.topics = {
         .attr("y", (s) => ys(d3.max(s.bins, (b) => b.v)) + 2).text((s) => s.name);
     }
     function drawTitles() {
-      const sample = d3.shuffler(d3.randomLcg(selected.size))(ops.filter((o) => selected.has(o.op))).slice(0, 4);
+      const sample = d3.shuffler(d3.randomLcg(selected.size))(ops.filter((o) => o.title && selected.has(o.op))).slice(0, 4);
       titles.selectAll("li").data(sample, (o) => o.op).join("li").text((o) => o.title);
     }
 

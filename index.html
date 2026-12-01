@@ -43,7 +43,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 
-main { padding-block: 40px 80px; }
+main { padding-block: 40px 56px; }
+.site-footer { border-top: 1px solid var(--grid); padding-block: 20px 40px; display: grid; gap: 8px; }
+.site-footer p { margin: 0; max-width: 90ch; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.site-footer b { color: var(--ink-2); font-weight: 600; }
+.site-footer a { color: var(--ink-2); text-underline-offset: 2px; }
 .view { display: grid; gap: 24px; }
 .view-head { display: grid; gap: 6px; max-width: 68ch; }
 h1, h2, h4 { margin: 0; text-wrap: balance; }
@@ -238,9 +242,13 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
       <p>Seven prototype views of the same data. Each one opens in its own tab.</p>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="source">Data: Cornell ChangeMyView corpus (Tan et al., 2016), training period January 2013 to May 2015. Numbers are computed by <code>build_prototype_data.py</code> and may differ slightly from other team notebooks.</p>
+    <p class="source">Numbers are computed by <code>build_prototype_data.py</code> from the raw corpus and may differ slightly from other team notebooks.</p>
   </section>
 </main>
+<footer class="wrap site-footer">
+  <p><b>Source.</b> Chenhao Tan, Vlad Niculae, Cristian Danescu-Niculescu-Mizil and Lillian Lee. 2016. <a href="https://www.cs.cornell.edu/~cristian/pdfs/winning_arguments.pdf" target="_blank" rel="noopener">Winning Arguments: Interaction Dynamics and Persuasion Strategies in Good-faith Online Discussions</a>. In <i>Proceedings of the 25th International World Wide Web Conference (WWW 2016)</i>.</p>
+  <p>Data: Cornell ChangeMyView Data v1.0, released with the paper. Posts and comments from r/ChangeMyView, January 2013 to September 2015; these views use the training period (January 2013 to May 2015) except where held-out pairs are noted.</p>
+</footer>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>

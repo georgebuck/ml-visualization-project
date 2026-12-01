@@ -1,0 +1,97 @@
+// Shared helpers for the prototype gallery. Every chart is drawn with D3 v7.
+window.PROTOS = {};
+window.H = (() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const int = d3.format(",");
+  const pct = (v, digits = 1) => `${(100 * v).toFixed(digits)}%`;
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const widthOf = (node) => node.getBoundingClientRect().width;
+
+  function palette() {
+    return {
+      bg: css("--bg"), panel: css("--panel"), ink: css("--ink"), ink2: css("--ink-2"), muted: css("--muted"),
+      grid: css("--grid"), axis: css("--axis"), win: css("--win"), lose: css("--lose"), plain: css("--plain"),
+    };
+  }
+
+  const themeListeners = [];
+  function onTheme(callback) { themeListeners.push(callback); }
+  const fireTheme = () => themeListeners.forEach((cb) => cb());
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", fireTheme);
+  new MutationObserver(fireTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  function onResize(node, callback) {
+    let last = widthOf(node);
+    new ResizeObserver(() => {
+      const w = widthOf(node);
+      if (Math.abs(w - last) > 1) { last = w; callback(); }
+    }).observe(node);
+  }
+
+  function sizeCanvas(canvas, width, height) {
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return ctx;
+  }
+
+  const tip = d3.select("#tip");
+  function showTip(anchor, title, rows) {
+    tip.selectAll("*").remove();
+    tip.append("div").attr("class", "t-title").text(title);
+    const row = tip.selectAll("div.t-row").data(rows).join("div").attr("class", "t-row");
+    row.append("i").attr("class", "t-key").style("background", (d) => d.color || "transparent");
+    row.append("span").attr("class", "t-val").text((d) => d.value);
+    row.append("span").attr("class", "t-lab").text((d) => d.label || "");
+    tip.attr("hidden", null);
+    const a = anchor.getBoundingClientRect ? anchor.getBoundingClientRect()
+      : { left: anchor.x, top: anchor.y, width: 0, bottom: anchor.y };
+    const box = tip.node().getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - box.width - 8, a.left + a.width / 2 - box.width / 2));
+    const top = a.top - box.height - 12 < 8 ? a.bottom + 12 : a.top - box.height - 12;
+    tip.style("left", `${left}px`).style("top", `${top}px`);
+  }
+  const hideTip = () => tip.attr("hidden", "");
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[data-src="${src}"]`)) { resolve(); return; }
+      const s = document.createElement("script");
+      s.src = src; s.dataset.src = src; s.onload = resolve;
+      s.onerror = () => reject(new Error(`Could not load ${src}`));
+      document.head.appendChild(s);
+    });
+  }
+
+  // Wilson score interval for a proportion k/n.
+  function wilson(k, n, z = 1.96) {
+    if (!n) return [0, 1];
+    const p = k / n, d = 1 + z * z / n;
+    const center = (p + z * z / (2 * n)) / d;
+    const half = (z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d;
+    return [Math.max(0, center - half), Math.min(1, center + half)];
+  }
+
+  // Text tools mirrored from build_prototype_data.py (same tokenizer, same quote stripping).
+  const TOKEN_RE = /[a-z]+(?:'[a-z]+)?/g;
+  const stripQuotes = (body) => body.split("\n").filter((line) => !line.trimStart().startsWith(">")).join("\n");
+  const tokens = (text) => text.toLowerCase().match(TOKEN_RE) || [];
+  function phraseCount(toks, phrase) {
+    const target = phrase.split(/\s+/), n = target.length;
+    let count = 0;
+    for (let i = 0; i + n <= toks.length; i++) {
+      let hit = true;
+      for (let j = 0; j < n; j++) if (toks[i + j] !== target[j]) { hit = false; break; }
+      if (hit) count++;
+    }
+    return count;
+  }
+
+  return { reduceMotion, int, pct, css, palette, onTheme, onResize, sizeCanvas, showTip, hideTip, loadScript,
+    wilson, widthOf, stripQuotes, tokens, phraseCount };
+})();

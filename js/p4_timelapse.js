@@ -5,12 +5,10 @@ PROTOS.timelapse = {
     const threads = PROTO_DATA.threads.threads;
     root.innerHTML = "";
     const R = d3.select(root);
+    const threadPick = H.picker(R, { label: "Choose a discussion", items: threads,
+      text: (d) => d.title.replace(/^CMV:?\s*/i, ""), meta: (d) => `${H.int(d.n)} comments`,
+      onChange: () => { stop(); build(); } });
     const controls = R.append("div").attr("class", "controls");
-    const pick = controls.append("label").attr("class", "field");
-    pick.append("span").text("Discussion");
-    const select = pick.append("select").attr("id", "tl-thread");
-    select.selectAll("option").data(threads).join("option").attr("value", (d, i) => i)
-      .text((d) => d.title.replace(/^CMV:?\s*/i, "").slice(0, 80));
     const play = controls.append("button").attr("type", "button").attr("class", "btn").text("Play");
     const clock = controls.append("span").attr("class", "readout");
 
@@ -33,7 +31,7 @@ PROTOS.timelapse = {
     const fmtTime = (m) => (m < 60 ? `${Math.round(m)} min` : m < 1440 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${(m / 1440).toFixed(m < 14400 ? 1 : 0)} days`);
 
     function build() {
-      thread = threads[+select.property("value")];
+      thread = threads[threadPick.get()];
       const rows = [{ id: "post", parent: null, t: 0, op: 1, d: null, s: thread.title }]
         .concat(thread.nodes.map((n, i) => ({ ...n, id: String(i), parent: n.p < 0 ? "post" : String(n.p) })));
       rootNode = d3.stratify().id((d) => d.id).parentId((d) => d.parent)(rows);
@@ -117,7 +115,6 @@ PROTOS.timelapse = {
     }
     play.on("click", () => (timer ? stop() : start()));
     scrub.on("input", function () { stop(); setU(+this.value / 1000); });
-    select.on("change", () => { stop(); build(); });
     H.onResize(treeBox.node(), () => { render(); setU(u); });
     build();
   },

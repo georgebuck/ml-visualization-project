@@ -56,6 +56,9 @@ h2 { font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 700; lett
 h4 { font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .view-head p { margin: 0; color: var(--ink-2); }
 .loading { color: var(--muted); }
+.view-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; align-content: start; }
+.view { grid-template-columns: minmax(0, 1fr); }
+.view > *, .view-body > * { min-width: 0; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0; border-top: 1px solid var(--grid); }
 .card { display: grid; gap: 4px; padding: 18px 4px; border-bottom: 1px solid var(--grid); text-decoration: none; color: inherit; }
@@ -103,15 +106,28 @@ svg .label-win { fill: var(--win); font-weight: 600; } svg .label-lose { fill: v
 .step.active p { color: var(--ink); }
 
 /* score a reply */
-.write-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.write-col { display: grid; gap: 16px; min-width: 0; align-content: start; }
-.panel { display: grid; gap: 12px; justify-items: stretch; min-width: 0; border: 1px solid var(--grid); border-radius: 10px; padding: 16px 17px; background: var(--bg); }
+.write-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.panel { display: grid; gap: 12px; align-content: start; justify-items: stretch; min-width: 0; border: 1px solid var(--grid); border-radius: 10px; padding: 16px 17px; background: var(--bg); }
+.panel p, .panel h4 { margin: 0; }
+.panel h4 { margin-top: 6px; }
+.post-panel .scroll-box { max-height: 220px; }
+.reply-panel { grid-template-rows: auto 1fr auto; align-content: stretch; }
+.reply-panel textarea { height: 100%; }
+.result-panel .score-label { margin-top: -8px; }
 .panel > .btn { justify-self: start; }
 .panel-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
 .panel-title { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; color: var(--ink); }
 .won-panel { border-left: 3px solid var(--win); }
 .result-panel { background: var(--panel); border-color: var(--panel); }
 textarea { width: 100%; min-height: 260px; resize: vertical; font: 15px/1.6 var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--axis); border-radius: 8px; padding: 12px 14px; }
+
+/* choice list (used instead of <select> so long titles are never cut off) */
+.picker { display: grid; gap: 8px; }
+.picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.picker-item { display: grid; gap: 4px; align-content: start; text-align: left; font: 14px/1.4 var(--font); color: var(--ink-2); background: var(--bg); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.picker-item:hover { border-color: var(--axis); color: var(--ink); }
+.picker-item[aria-checked="true"] { color: var(--ink); font-weight: 600; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.picker-meta { font-size: 12px; font-weight: 400; color: var(--muted); }
 
 /* any long text that scrolls inside a box */
 .scroll-box { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--grid); border-radius: 8px; padding: 12px 14px; background: var(--panel); font-size: 15px; line-height: 1.6; color: var(--ink); }

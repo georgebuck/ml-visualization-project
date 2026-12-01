@@ -6,6 +6,11 @@ window.H = (() => {
   const pct = (v, digits = 1) => `${(100 * v).toFixed(digits)}%`;
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const widthOf = (node) => node.getBoundingClientRect().width;
+  // Width available to children: excludes border and padding, so a chart sized to it can't push its box wider.
+  const innerWidth = (node) => {
+    const s = getComputedStyle(node);
+    return node.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0);
+  };
 
   function palette() {
     return {
@@ -116,6 +121,34 @@ window.H = (() => {
     requestAnimationFrame(check);
   }
 
+  // A list of choices that shows each option's full text (replaces <select>, which clips long titles).
+  function picker(parent, { label, items, text, meta, onChange }) {
+    const wrap = parent.append("div").attr("class", "picker");
+    wrap.append("div").attr("class", "panel-label").attr("id", `${label.replace(/\W+/g, "-").toLowerCase()}-label`).text(label);
+    const list = wrap.append("div").attr("class", "picker-list").attr("role", "radiogroup")
+      .attr("aria-labelledby", `${label.replace(/\W+/g, "-").toLowerCase()}-label`);
+    const options = list.selectAll("button").data(items).join("button").attr("type", "button").attr("class", "picker-item").attr("role", "radio");
+    options.append("span").attr("class", "picker-text").text(text);
+    if (meta) options.append("span").attr("class", "picker-meta").text(meta);
+    let current = 0;
+    const mark = () => options.attr("aria-checked", (d, i) => String(i === current)).attr("tabindex", (d, i) => (i === current ? 0 : -1));
+    const choose = (i, focus) => {
+      if (i === current) return;
+      current = i; mark();
+      if (focus) options.nodes()[i].focus();
+      onChange(current);
+    };
+    options.on("click", (event, d) => choose(items.indexOf(d), false));
+    list.on("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      choose((current + step + items.length) % items.length, true);
+    });
+    mark();
+    return { get: () => current };
+  }
+
   return { reduceMotion, int, pct, css, palette, onTheme, onResize, sizeCanvas, showTip, hideTip, loadScript,
-    wilson, widthOf, stripQuotes, tokens, phraseCount, scrollHint };
+    wilson, widthOf, innerWidth, stripQuotes, tokens, phraseCount, scrollHint, picker };
 })();

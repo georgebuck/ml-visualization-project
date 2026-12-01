@@ -120,7 +120,7 @@ PROTOS.day = {
 
     let tx = null;
     function drawTimeline() {
-      const w = H.widthOf(field.node()), h = 74, m = { l: 8, r: 8, t: 16, b: 22 };
+      const w = H.innerWidth(field.node()), h = 74, m = { l: 8, r: 8, t: 16, b: 22 };
       timeline.attr("width", w).attr("height", h).selectAll("*").remove();
       tx = d3.scaleLinear().domain([0, DAY]).range([m.l, w - m.r]);
       const bins = d3.bin().domain([0, DAY]).thresholds(d3.range(0, DAY, 900))(comments.map((c) => c.t));
@@ -166,7 +166,7 @@ PROTOS.day = {
     }).on("pointerleave", H.hideTip);
 
     function resize() {
-      W = H.widthOf(field.node()); Hh = Math.min(620, Math.max(360, W * 0.62));
+      W = H.innerWidth(field.node()); Hh = Math.min(620, Math.max(360, W * 0.62));
       ctx = H.sizeCanvas(canvas, W, Hh);
       placePosts(); drawTimeline(); seek(now || 9 * 3600);
     }

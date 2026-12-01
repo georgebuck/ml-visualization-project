@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 <title>Delta Prototypes</title>
+<script>
+  // Apply a saved light/dark choice before anything paints, so the page doesn't flash the other theme.
+  try { const saved = localStorage.getItem("theme"); if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved; } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -35,13 +39,17 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--grid); }
-.bar .wrap { display: flex; align-items: center; gap: 20px; height: var(--bar); }
+.bar .wrap { display: flex; align-items: center; gap: 14px; height: var(--bar); }
 .brand { font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; height: 100%; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs a { display: flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 0 10px; white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs a { display: flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 0 7px; white-space: nowrap; border-bottom: 2px solid transparent; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.theme-switch { margin-left: auto; flex-shrink: 0; display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; padding: 2px; gap: 2px; }
+.theme-switch button { font: 500 12.5px/1 var(--font); color: var(--muted); background: transparent; border: 0; border-radius: 4px; padding: 5px 8px; cursor: pointer; }
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 main { padding-block: 40px 56px; }
 .site-footer { border-top: 1px solid var(--grid); padding-block: 20px 40px; display: grid; gap: 8px; }
@@ -249,6 +257,13 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
   .step { min-height: 85vh; align-items: flex-end; }
   .step p { background: var(--bg); padding: 12px 14px; border-radius: 8px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.12); }
 }
+/* Narrow screens: title and theme switch on one row, tabs on a second row with the full width. */
+@media (max-width: 700px) {
+  :root { --bar: 92px; }
+  .bar .wrap { flex-wrap: wrap; height: var(--bar); row-gap: 0; align-content: stretch; }
+  .brand { height: 48px; display: flex; align-items: center; }
+  .tabs { order: 3; flex: 0 0 100%; height: 44px; margin-inline: -7px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -259,13 +274,17 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
   <div class="wrap">
     <a class="brand" href="#home">Delta prototypes</a>
     <div class="tabs" id="tabs"></div>
+    <div class="theme-switch" id="theme-switch" role="group" aria-label="Color theme">
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+    </div>
   </div>
 </nav>
 <main class="wrap" id="views">
   <section class="view" data-view="home">
     <div class="view-head">
       <h1>What wins a delta on r/ChangeMyView</h1>
-      <p>Seven prototype views of the same data. Each one opens in its own tab.</p>
+      <p>Eight prototype views of the same data. Each one opens in its own tab.</p>
     </div>
     <div class="cards" id="cards"></div>
     <p class="source">Numbers are computed by <code>build_prototype_data.py</code> from the raw corpus and may differ slightly from other team notebooks.</p>
@@ -347,6 +366,19 @@ mark { color: inherit; background: var(--hl); border-radius: 2px; padding: 0 2px
   }
   window.addEventListener("hashchange", show);
   show();
+
+  // Light/dark switch. Until the reader picks one, the page follows the system setting.
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const themeNow = () => document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+  const themeButtons = d3.selectAll("#theme-switch button");
+  const markTheme = () => themeButtons.attr("aria-pressed", function () { return String(this.dataset.themeChoice === themeNow()); });
+  themeButtons.on("click", function () {
+    document.documentElement.dataset.theme = this.dataset.themeChoice;
+    try { localStorage.setItem("theme", this.dataset.themeChoice); } catch (e) {}
+    markTheme();
+  });
+  systemDark.addEventListener("change", markTheme);
+  markTheme();
 })();
 </script>
 
